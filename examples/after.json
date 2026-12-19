@@ -1,0 +1,10 @@
+{
+  "venue": "North Pier",
+  "seats": 204,
+  "shows": [
+    { "id": "T02", "title": "Blue hour", "at": "18:45" },
+    { "id": "T01", "title": "Afterglow", "at": "20:00" },
+    { "id": "T04", "title": "Long tide", "at": "21:30" }
+  ],
+  "doors": "18:00"
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare JSON by structure with exact number tokens, align records and export reversible patches offline.">
+<title>BranchGlass · JSON review</title>
+<link rel="stylesheet" href="src/studio.css">
+<script defer src="src/tree.js"></script>
+<script defer src="src/model.js"></script>
+<script defer src="src/studio.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-local" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 12l3 3 5-6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+<symbol id="i-sample" viewBox="0 0 24 24"><path d="M8 3H4v18h16V8l-5-5H8M14 3v6h6M11 8H8v3l-1 1 1 1v3h3m2-4h3"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h8v4M2 19l3-8h17l-3 8z"/></symbol>
+<symbol id="i-indent" viewBox="0 0 24 24"><path d="M3 5h18m-10 5h10m-10 4h10M3 19h18M3 9l3 3-3 3"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+<symbol id="i-diff" viewBox="0 0 24 24"><path d="M5 5h6q4 0 4 4v5m-4-3 4 4 4-4M5 19h14M5 10v5"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 34 36" width="33" height="35" aria-hidden="true">
+        <path d="M3 2H15V31H3Z" fill="#156352"/>
+        <path d="M19 5 31 1V30L19 34Z" fill="#38b485"/>
+        <path d="M9 25V10m0 9c8 0 16-2 16-9" fill="none" stroke="#fff" stroke-width="2.25"/>
+        <g fill="#fff"><circle cx="9" cy="10" r="2.5"/><circle cx="9" cy="25" r="2.5"/><circle cx="25" cy="10" r="2.5"/></g>
+      </svg>BranchGlass
+    </div>
+    <div class="spacer"></div>
+    <span class="local"><svg><use href="#i-local"/></svg><span data-t="local"></span></span>
+    <button id="guide" data-label="guide"><svg><use href="#i-book"/></svg><span data-t="guide"></span></button>
+    <button id="lang" lang="zh-CN">中文</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="titlebar">
+    <h1 data-t="title"></h1>
+    <div class="actions">
+      <button id="demo"><svg><use href="#i-sample"/></svg><span data-t="demo"></span></button>
+      <button id="clear"><svg><use href="#i-clear"/></svg><span data-t="clear"></span></button>
+      <button id="export" class="solid"><svg><use href="#i-down"/></svg><span data-t="export"></span></button>
+    </div>
+  </div>
+  <section id="inputs">
+    <article id="L"></article>
+    <button id="swap" data-label="swap"><svg><use href="#i-swap"/></svg></button>
+    <article id="R"></article>
+  </section>
+  <div class="control">
+    <label class="key"><span data-t="key"></span><input id="key" type="text" value="id" maxlength="2048" spellcheck="false" autocomplete="off"></label>
+    <span id="alignment"></span>
+    <span class="spacer"></span>
+    <span id="state" role="status"></span>
+    <button id="compare" class="outline"><svg><use href="#i-diff"/></svg><span data-t="compare"></span><kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div id="warning" hidden></div>
+  <div id="alert" role="alert" hidden></div>
+  <section id="result">
+    <div class="toolbar">
+      <h2><span data-t="results"></span><b id="num"></b></h2>
+      <div id="tabs"></div>
+      <span class="spacer"></span>
+      <label id="searchBox"><svg><use href="#i-find"/></svg><input id="search" data-label="search" type="search" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <div id="list"></div>
+    <div class="paging" hidden>
+      <button id="prev" data-t="prev"></button>
+      <span id="pages"></span>
+      <button id="next" data-t="next"></button>
+    </div>
+  </section>
+  <footer><span data-t="foot"></span><span>BranchGlass · MIT</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modalBar"><h2 id="modalTitle"></h2><button id="close" data-label="close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<template id="editor">
+  <div class="editorTop">
+    <label></label><span class="file"></span><span class="spacer"></span>
+    <button class="format" data-label="format"><svg><use href="#i-indent"/></svg><span data-t="format"></span></button>
+    <button class="open" data-label="open"><svg><use href="#i-folder"/></svg><span data-t="open"></span></button>
+    <input type="file" hidden accept=".json,application/json,text/plain,.txt">
+  </div>
+  <div class="pad">
+    <div class="gutter" aria-hidden="true"><pre></pre></div>
+    <div class="paper" aria-hidden="true"><pre></pre></div>
+    <textarea spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+  </div>
+</template>
+</body>
+</html>

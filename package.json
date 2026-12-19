@@ -1,0 +1,11 @@
+{
+  "name": "branchglass",
+  "version": "1.0.0",
+  "description": "Review JSON structurally, preserve exact number tokens, and build reversible change sets offline.",
+  "license": "MIT",
+  "main": "src/tree.js",
+  "bin": {"branchglass":"tools/cli.cjs"},
+  "files": ["src/", "tools/", "index.html", "docs/", "README.zh-CN.md", "examples/"],
+  "engines": {"node":">=20"},
+  "scripts": {"test":"node --test tests/tree.test.cjs","portable":"node tools/inline.cjs","test:browser":"node tests/browser.cjs"}
+}
