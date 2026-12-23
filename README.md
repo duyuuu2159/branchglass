@@ -14,7 +14,7 @@ Open **index.html** alongside its `src/` directory, or open the standalone **bra
 2. Use **Show source** in the detail view. It selects the original value even if the patch has already removed or reordered neighbors. The gutter shows the first change starting on each line, not every edit on that line.
 3. Replace either side with pasted JSON or drop a UTF-8 file. Formats are optional. Click **Compare** or press Ctrl / ⌘ + Enter. Duplicate keys are errors, not silent overwrites.
 4. Press `/` to find a path. The list retains the original operation numbers. Use the arrow keys inside a detail to step through matching changes.
-5. Export the forward or reverse patch, a JSON summary, or a script-free printable HTML review. Filters never remove steps from the exported sequence. Exports contain data; check them before sharing.
+5. Export the forward or reverse patch, a JSON summary, a script-free printable HTML review, or **Markdown review**. Choose **Export → Markdown review** to attach `review.md` to a pull request. Filtering the sample to `/shows/0` still exports all eight changes. Exports contain data; check them before sharing.
 
 [Chinese desktop](docs/desktop-zh.png) · [Mobile](docs/mobile-zh.png) · [Detail view](docs/review-zh.png)
 
@@ -33,10 +33,12 @@ Node.js 20 or later. No dependencies. From the extracted repository:
 node tools/cli.cjs --key id examples/before.json examples/after.json
 node tools/cli.cjs --key id --format forward examples/before.json examples/after.json
 node tools/cli.cjs --key id --format html --lang zh examples/before.json examples/after.json > review.html
+node tools/cli.cjs --lang zh --help
+node tools/cli.cjs --key id --format markdown examples/before.json examples/after.json > review.md
 node tools/cli.cjs --check examples/before.json examples/after.json
 ```
 
-The first command prints **2 additions, 2 removals, 3 replacements and 1 move**. Use `--format reverse` to go back. CLI comparison defaults to **index order**; the browser sample explicitly selects `id`. One input may be `-` for stdin. Use `--` before paths starting with a dash. Output is UTF-8 on stdout. Redirection is performed by your shell; use an unused destination and a UTF-8 preserving shell. Exit codes: 0 for success, 1 for a difference with `--check`, 2 for an input or usage error.
+The first command prints **2 additions, 2 removals, 3 replacements and 1 move**. Use `--format reverse` to go back, or `--format markdown` for a review table that pastes cleanly into a pull request or issue. CLI comparison defaults to **index order**; the browser sample explicitly selects `id`. One input may be `-` for stdin. Use `--` before paths starting with a dash. Output is UTF-8 on stdout. Redirection is performed by your shell; use an unused destination and a UTF-8 preserving shell. Exit codes: 0 for success, 1 for a difference with `--check`, 2 for an input or usage error.
 
 ```js
 const glass = require("./src/tree.js");

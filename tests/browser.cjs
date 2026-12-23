@@ -81,11 +81,14 @@ async function run(){
     await p.screenshot({path:save("review-zh.png")});
     await p.keyboard.press("Escape");await click("#export");
     const report=tree.review(model.demo.left,model.demo.right,"id");
-    for(const fmt of ["forward","reverse","html","summary"]){
+    for(const fmt of ["forward","reverse","html","markdown","summary"]){
       const text=await get(fmt);
       a.equal(text,model.output(report,fmt,"id","zh"));
     }
-    await click("#close");
+    a.equal(fs.readFileSync(save("review.md"),"utf8"),model.output(report,"markdown","id","zh"));
+    await click("#close");await click("#lang");await click("#export");
+    a.equal(await get("markdown"),model.output(report,"markdown","id","en"));
+    await click("#close");await click("#lang");
     const proof=await ctx.newPage();await proof.goto(pathToFileURL(save("review.html")).href);
     a.equal(await proof.locator("tbody tr").count(),8);
     await proof.pdf({path:save("review.pdf"),format:"A4",printBackground:true});
@@ -134,7 +137,7 @@ async function run(){
     a.ok(await m.evaluate(()=>document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth));
     await m.tap("#close");await m.tap("#clear");a.ok(await m.isDisabled("#export"));
     a.deepEqual(http,[]);a.deepEqual(errors,[]);
-    console.log("PASS: "+widths.length+" widths × 2 languages, keyboard, touch, source jumps, file import/drop, UTF-8 failures, duplicate keys, 15000 edits, 4 exact downloads, review reopened and printed. No storage required, no HTTP or page errors.");
+    console.log("PASS: "+widths.length+" widths × 2 languages, keyboard, touch, source jumps, file import/drop, UTF-8 failures, duplicate keys, 15000 edits, 6 exact downloads (including bilingual Markdown), review reopened and printed. No storage required, no HTTP or page errors.");
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

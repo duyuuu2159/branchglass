@@ -257,6 +257,22 @@ test("CLI emits a printable Chinese report and matching patches",()=>{
   const rev=command(["--key","id",...examples,"--format","reverse"]);a.equal(rev.status,0);
   a.deepEqual(replay(JSON.parse(demo.right),JSON.parse(rev.stdout)),JSON.parse(demo.left));
 });
+test("CLI emits an escaped Markdown review in both languages",()=>{
+  const en=command(["--format","markdown","--key","id",...examples]);
+  a.equal(en.status,0);a.match(en.stdout,/^# JSON change review/);a.match(en.stdout,/\| # \| Action \| Path \|/);
+  a.match(en.stdout,/T03|Long tide/);a.ok(!en.stdout.includes("<script>"));
+  const zh=command(["--format","markdown","--lang","zh","--key","id",...examples]);
+  a.equal(zh.status,0);a.match(zh.stdout,/^# JSON 变更审阅/);a.match(zh.stdout,/操作/);
+});
+test("Markdown cells keep hostile punctuation as plain text",()=>{
+  const raw=JSON.stringify({value:"`code` | <script> *bold* [link](x) &amp; \\\\path\nnext"});
+  const r=command(["--format","markdown","-",examples[0]],raw);
+  a.equal(r.status,0);a.equal(r.stderr,"");
+  a.ok(r.stdout.includes("&#96;code&#96; &#124; &lt;script&gt; &#42;bold&#42; &#91;link&#93;&#40;x&#41;"));
+  a.ok(r.stdout.includes("&amp;amp; &#92;&#92;&#92;&#92;path"));
+  a.ok(r.stdout.includes("path&#92;nnext"));
+  a.ok(!r.stdout.includes("<script>"));
+});
 test("CLI argument errors, bad UTF-8 and parse errors use stderr and status 2",()=>{
   for(const args of [[],["-","-"],["--key"],["--format","x",...examples],["--check","--check",...examples],["--unknown"],["absent.json","-"]]){
     const r=command(args);a.equal(r.status,2);a.equal(r.stdout,"");a.match(r.stderr,/BranchGlass/);
@@ -267,4 +283,28 @@ test("CLI argument errors, bad UTF-8 and parse errors use stderr and status 2",(
 });
 test("CLI --help does not read any files",()=>{
   const r=command(["--help"]);a.equal(r.status,0);a.match(r.stdout,/BEFORE AFTER/);
+});
+
+test("CLI localizes help in either option order without reading files",()=>{
+  for(const args of [["--help","--lang","zh"],["--lang","zh-CN","--help"]]){
+    const r=command(args);a.equal(r.status,0);a.equal(r.stderr,"");
+    a.match(r.stdout,/离线 JSON 结构对比/);a.match(r.stdout,/markdown（审阅表）/);
+  }
+  a.equal(command(["--lang","fr","--help"]).status,2);
+});
+test("Chinese diagnostics identify the side and location without echoing JSON values",()=>{
+  const r=command(["--lang","zh","-",examples[0]],'{"private":1,\n"private":2}');
+  a.equal(r.status,2);a.equal(r.stdout,"");a.match(r.stderr,/原始文件：对象中有重复键（第 2 行/);
+  a.doesNotMatch(r.stderr,/private/);
+  const bad=command(["--lang","zh-CN",examples[0],"-"],Buffer.from([255]));
+  a.equal(bad.status,2);a.match(bad.stderr,/新版文件：无法读取/);
+  a.match(command(["--lang","zh","--key"]).stderr,/缺少参数/);
+});
+test("Chinese alias preserves machine output and localizes Markdown with all eight operations",()=>{
+  for(const format of ["summary","forward","reverse","markdown"]){
+    const args=["--key","id","--format",format,"--lang","zh-CN","--check",...examples];
+    const r=command(args);
+    a.equal(r.status,1);a.equal(r.stderr,"");
+    a.equal(r.stdout,output(review(demo.left,demo.right,"id"),format,"id","zh"));
+  }
 });

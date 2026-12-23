@@ -12,7 +12,7 @@
       compare:"对比",ready:"双向校验通过",dirty:"等待重新对比",empty:"等待输入",results:"变更",all:"全部",search:"筛选路径",prev:"上一页",next:"下一页",
       foot:"不自动保存。数字按原文比较，忽略对象键顺序。",pending:"编辑后请重新对比，或按 Ctrl + Enter。",start:"输入两份 JSON，再点「对比」。",
       nothing:"没有符合筛选条件的变更。",field:"字段",details:"变更详情",copy:"复制路径",copied:"已复制",manual:"请选择并复制下方路径。",prevRow:"上一项",nextRow:"下一项",
-      files:"导出全部变更",forward:"正向补丁 · A → B",reverse:"反向补丁 · B → A",html:"可打印审阅报告",summary:"统计摘要",
+      files:"导出全部变更",forward:"正向补丁 · A → B",reverse:"反向补丁 · B → A",html:"可打印审阅报告",markdown:"Markdown 审阅表",summary:"统计摘要",
       fileHint:"补丁与报告包含实际数据，导出全部变更，不受筛选影响。补丁仅适用于对应版本，使用前请备份。",
       locate:"定位错误",loading:"正在读取文件…",position:(l,c)=>"第 "+l+" 行，第 "+c+" 列",prefix:"无法对比",read:"无法读取。请选择一个 UTF-8 JSON 文件。",
       large:"格式化后超出输入长度上限，原文已保留。",confirm:"将替换编辑区内容，是否继续？",confirmOne:"将替换这一侧未保存的内容，是否继续？",
@@ -23,7 +23,7 @@
         ["1. 放入两个版本","粘贴或拖入 UTF-8 JSON。原始版本为 A，新版为 B。点「对比」或按 Ctrl / ⌘ + Enter。对象键顺序和空白不影响结果，数字原文不同（例如 1 和 1.0）会标为修改。"],
         ["2. 对齐记录","填入精确字段名，例如 id。两侧记录需全部具备该字段，且同一数组内值为唯一的字符串或数字。条件不满足或超过 2,500 项的记录数组按下标比较。清空字段可强制按下标比较。"],
         ["3. 查阅变更","路径中的 ~0 表示 ~，~1 表示 /。空路径是文档根节点。路径相对于每一步操作时的文档，并非原始下标。点每一行可看完整内容，用左右方向键切换。筛选不会改变导出的补丁。"],
-        ["4. 导出并复查","正向、反向补丁分别从 A、B 开始，采用 add、remove、replace 和同数组 move。已在内存中逐步往返验证，不保留原始空白或键顺序。外部工具可能舍入长数字。"],
+        ["4. 导出并复查","选择 Markdown 审阅表可下载 review.md，便于粘贴到代码评审。正向、反向补丁分别从 A、B 开始，采用 add、remove、replace 和同数组 move。已在内存中逐步往返验证，不保留原始空白或键顺序。外部工具可能舍入长数字。"],
         ["隐私与限制","本工具不上传或主动保存输入。报告与补丁会包含原始数据。单侧最多 300 万个 UTF-16 单元、8 万个值、80 层嵌套，最多 2 万次操作。关闭或刷新前请自行备份。"]
       ]},
     en:{
@@ -32,7 +32,7 @@
       compare:"Compare",ready:"Round trip verified",dirty:"Compare again",empty:"Waiting for input",results:"Changes",all:"All",search:"Filter paths",prev:"Previous",next:"Next",
       foot:"No autosave. Number tokens are exact; object key order is ignored.",pending:"Compare again or press Ctrl + Enter.",start:"Add two JSON documents, then compare.",
       nothing:"No changes match your filters.",field:"Field",details:"Change details",copy:"Copy path",copied:"Copied",manual:"Select and copy this path.",prevRow:"Previous",nextRow:"Next",
-      files:"Export all changes",forward:"Forward patch · A → B",reverse:"Reverse patch · B → A",html:"Printable review",summary:"Summary",
+      files:"Export all changes",forward:"Forward patch · A → B",reverse:"Reverse patch · B → A",html:"Printable review",markdown:"Markdown review",summary:"Summary",
       fileHint:"Patches and reports can contain your data. Filters do not limit exports. Use patches on the matching version only, with a backup.",
       locate:"Show error",loading:"Reading file…",position:(l,c)=>"Line "+l+", column "+c,prefix:"Cannot compare",read:"Select one readable UTF-8 JSON file.",
       large:"Formatted text would be too long. Original kept.",confirm:"Replace both editors, including unsaved text?",confirmOne:"Replace the unsaved text on this side?",
@@ -43,7 +43,7 @@
         ["1. Load two versions","Paste or drop UTF-8 JSON. A is the original and B is the revision. Choose Compare or press Ctrl / ⌘ + Enter. Object key order and whitespace are ignored. Different number tokens (such as 1 and 1.0) count as changes."],
         ["2. Align records","Enter an exact field such as id. Every record on both sides must have a unique string or numeric identity within its own array. Ineligible record arrays and arrays above 2,500 entries use index order. Clear the field to always compare by index."],
         ["3. Inspect changes","In paths, ~0 means ~ and ~1 means /. The empty path is the document root. Paths refer to the document at each step, not original indices. Open a row to review the full values. Use the left and right arrows to navigate. Filters do not affect patches."],
-        ["4. Export and check","Forward and reverse patches start at A and B respectively. They use add, remove, replace and same-array move. Both directions are checked in memory. Formatting and key order are not preserved. Other tools may round long numbers."],
+        ["4. Export and check","Choose Markdown review to download review.md for a pull request. Forward and reverse patches start at A and B respectively. They use add, remove, replace and same-array move. Both directions are checked in memory. Formatting and key order are not preserved. Other tools may round long numbers."],
         ["Privacy and limits","The app does not upload or persist inputs. Exports may include them. Each side allows 3 million UTF-16 units, 80,000 values, and depth 80. The limit is 20,000 changes. Back up your data before refreshing or closing."]
       ]}
   };
@@ -288,15 +288,15 @@
   }
   function save(format,name){
     const data=model.output(report,format,key,lang);
-    const blob=new Blob([data],{type:(format==="html"?"text/html":"application/json")+";charset=utf-8"});
+    const blob=new Blob([data],{type:(format==="html"?"text/html":format==="markdown"?"text/markdown":"application/json")+";charset=utf-8"});
     const link=el("a");link.href=URL.createObjectURL(blob);link.download=name;
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),2000);
   }
   $("export").onclick=()=>{
     if(!report)return;
-    const choices=["forward","reverse","html","summary"].map(format=>{
-      const name=format==="html"?"review.html":format==="summary"?"summary.json":format+".patch.json";
+    const choices=["forward","reverse","html","markdown","summary"].map(format=>{
+      const name=format==="html"?"review.html":format==="markdown"?"review.md":format==="summary"?"summary.json":format+".patch.json";
       const b=makeButton(t[format],()=>save(format,name),"download");
       b.dataset.format=format;b.append(svg("down"),el("small","",name));return b;
     });

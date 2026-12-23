@@ -14,7 +14,9 @@
 2. 在详情里点「查看原文」，选中对应版本的原始值。即使其他记录先被删除、移动，定位仍指向输入文件中的位置。同一行多处修改时，行号只显示第一处开始位置的颜色。
 3. 粘贴或分别拖入 UTF-8 文件。按「对比」或 Ctrl / ⌘ + Enter。键名重复会提示行列，不会静默覆盖。可以单独格式化任一侧。
 4. 按 `/` 定位搜索框，筛选路径。变更保留原序号。打开详情用左右方向键逐项复查。
-5. 导出正向补丁、反向补丁、统计摘要，或可直接打开打印的无脚本 HTML 报告。筛选只影响显示，不会导出缺少步骤的补丁。**导出文件包含数据，分享前请检查。**
+5. 导出正向补丁、反向补丁、统计摘要，可直接打印的无脚本 HTML 报告，或 **Markdown 审阅表**。筛选只影响显示，不会导出缺少步骤的补丁。**导出文件包含数据，分享前请检查。**
+
+**把审阅结果发给同事：** 先切换到中文，按 `id` 对齐示例，搜索 `/shows/0`。此时界面只显示相关的两行。点 **导出 → Markdown 审阅表**，打开 `review.md`，可看到完整的 8 步变更，以及遇到重复标识时的回退说明。若仅想分享两行，请先在副本中删去其余行；补丁则必须保持完整。
 
 [手机布局](docs/mobile-zh.png) · [变更详情](docs/review-zh.png)
 
@@ -33,10 +35,12 @@
 node tools/cli.cjs --key id examples/before.json examples/after.json
 node tools/cli.cjs --key id --format reverse examples/before.json examples/after.json
 node tools/cli.cjs --key id --format html --lang zh examples/before.json examples/after.json > review.html
+node tools/cli.cjs --lang zh --help
+node tools/cli.cjs --lang zh --key id --format markdown examples/before.json examples/after.json > review.md
 node tools/cli.cjs --check examples/before.json examples/after.json
 ```
 
-第一条应显示**新增 2、删除 2、修改 3、移动 1**。正向补丁用 `--format forward`。命令行默认按下标，网页示例默认按 `id`。其中一路可用 `-` 读取标准输入。路径以短横线开头时，在路径前加 `--`。标准输出使用 UTF-8，重定向由终端处理，请使用保持 UTF-8 的终端和新文件名。成功退出码为 0，启用 `--check` 且有差异为 1，参数或数据错误为 2。
+第一条应显示**新增 2、删除 2、修改 3、移动 1**。正向补丁用 `--format forward`，或用 `--format markdown` 输出可直接粘贴到 Pull Request / issue 的审阅表。`--lang zh` 和 `--lang zh-CN` 均可用于帮助、错误与 HTML / Markdown 报告；统计和补丁的 JSON 字段不会被翻译。命令行默认按下标，网页示例默认按 `id`。其中一路可用 `-` 读取标准输入。路径以短横线开头时，在路径前加 `--`。标准输出使用 UTF-8，重定向由终端处理，请使用保持 UTF-8 的终端和新文件名。成功退出码为 0，启用 `--check` 且有差异为 1，参数或数据错误为 2。
 
 JavaScript 调用示例见 [英文说明](README.md)。为保留原始数字，内部树需要成对使用 `parse` 与 `stringify`，不要交给原生 JSON 序列化。内部重放器只用于本工具生成的操作，不是任意补丁执行器。
 

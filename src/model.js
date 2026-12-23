@@ -35,6 +35,11 @@
     return [render(change.left),render(change.right)];
   }
   const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+  const md=s=>String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/\\/g,"&#92;").replace(/`/g,"&#96;")
+    .replace(/\r\n?|\n/g,"<br>")
+    .replace(/[|*_~\[\]()]/g,c=>({"|":"&#124;","*":"&#42;","_":"&#95;","~":"&#126;","[":"&#91;","]":"&#93;","(":"&#40;",")":"&#41;"})[c]);
   function reportHTML(report,field="",lang="en"){
     const t=names[lang];
     if(!t)throw Error("Unknown report language");
@@ -71,11 +76,31 @@ ${tr||'<tr><td colspan="5">'+t.none+'</td></tr>'}
 <footer>${t.notice}</footer></html>
 `;
   }
+  function reportMarkdown(report,field="",lang="en"){
+    const t=names[lang];
+    if(!t)throw Error("Unknown report language");
+    const c=counts(report);
+    const lines=["# "+t.title,"",`- ${t.count}: **${c.all}** · ${t.id}: ${md(field?tree.stringify(field):t.index)} · ${t.matched}: ${report.matched}`];
+    if(report.fallbacks.length){
+      lines.push(`- ${t.fallback} (${report.fallbacks.length})`);
+      for(const w of report.fallbacks)lines.push(`  - ${md(w.path||t.root)} · ${t[w.why]}`);
+    }
+    lines.push("","| # | "+t.op+" | "+t.path+" | "+t.left+" | "+t.right+" |","| --- | --- | --- | --- | --- |");
+    report.changes.forEach((v,i)=>{
+      const values=pair(v).map(value=>md(value));
+      const path=md(v.path||t.root);
+      lines.push(`| ${i+1} | ${t[v.op]} | ${path} | ${values[0]} | ${values[1]} |`);
+    });
+    if(!report.changes.length)lines.push(`|  |  |  | ${t.none} |  |`);
+    lines.push("","> "+t.notice);
+    return lines.join("\n")+"\n";
+  }
   function output(report,format,field="",lang="en"){
     if(format==="html")return reportHTML(report,field,lang);
+    if(format==="markdown")return reportMarkdown(report,field,lang);
     if(format==="forward"||format==="reverse")return tree.stringify(report[format],true)+"\n";
     if(format==="summary")return tree.stringify({counts:counts(report),field,matched:report.matched,fallbacks:report.fallbacks,verified:true},true)+"\n";
     throw Error("Unknown output format");
   }
-  return Object.freeze({demo,names,rows,pair,counts,reportHTML,output});
+  return Object.freeze({demo,names,rows,pair,counts,reportHTML,reportMarkdown,output});
 });
