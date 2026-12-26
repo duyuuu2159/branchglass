@@ -1,3 +1,5 @@
+> **维护地址已变更。** [查看新版源码和文档](https://github.com/duyuuu2159/duyu-offline/blob/main/apps/branchglass/README.zh-CN.md) · 本仓库保留原有版本与提交记录。
+
 # BranchGlass · JSON 结构对比
 
 [English](README.md) · [设计与算法](docs/architecture.md) · [示例文件](examples/) · [MIT](LICENSE)

@@ -1,3 +1,5 @@
+> **Development has moved.** [Open the maintained project](https://github.com/duyuuu2159/duyu-offline/tree/main/apps/branchglass). This repository preserves the original versions and history.
+
 # BranchGlass
 
 [简体中文](README.zh-CN.md) · [Design notes](docs/architecture.md) · [Sample data](examples/) · [MIT](LICENSE)
